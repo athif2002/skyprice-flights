@@ -1,0 +1,117 @@
+import { useState } from "react";
+import { ArrowRightLeft, Search, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AirportInput } from "./AirportInput";
+import { DatePicker } from "./DatePicker";
+import { BudgetSlider } from "./BudgetSlider";
+import { toast } from "@/hooks/use-toast";
+
+export function SearchForm() {
+  const [departure, setDeparture] = useState("");
+  const [destination, setDestination] = useState("");
+  const [travelDate, setTravelDate] = useState<Date | undefined>();
+  const [budget, setBudget] = useState(500);
+
+  const handleSwapAirports = () => {
+    const temp = departure;
+    setDeparture(destination);
+    setDestination(temp);
+  };
+
+  const handleSearch = () => {
+    if (!departure || !destination || !travelDate) {
+      toast({
+        title: "Missing information",
+        description: "Please fill in all fields to search for flights.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Searching for flights...",
+      description: `Finding the best deals from ${departure} to ${destination} under $${budget}`,
+    });
+  };
+
+  return (
+    <div className="w-full max-w-5xl mx-auto">
+      <div className="glass rounded-2xl p-6 md:p-8 shadow-card animate-slide-up">
+        {/* Header */}
+        <div className="flex items-center gap-2 mb-6">
+          <Sparkles className="w-5 h-5 text-accent" />
+          <span className="text-sm font-medium text-muted-foreground">
+            Find your perfect flight within budget
+          </span>
+        </div>
+
+        {/* Airport Inputs */}
+        <div className="flex flex-col md:flex-row gap-4 mb-6">
+          <AirportInput
+            label="From"
+            placeholder="Departure city or airport"
+            value={departure}
+            onChange={setDeparture}
+            icon="departure"
+          />
+
+          <div className="flex items-end justify-center md:pb-3">
+            <Button
+              variant="icon"
+              size="icon"
+              onClick={handleSwapAirports}
+              className="rounded-full hover:rotate-180 transition-transform duration-500"
+            >
+              <ArrowRightLeft className="w-4 h-4" />
+            </Button>
+          </div>
+
+          <AirportInput
+            label="To"
+            placeholder="Destination city or airport"
+            value={destination}
+            onChange={setDestination}
+            icon="arrival"
+          />
+        </div>
+
+        {/* Date and Budget */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <DatePicker
+            label="Travel Date"
+            date={travelDate}
+            onDateChange={setTravelDate}
+          />
+          <BudgetSlider value={budget} onChange={setBudget} />
+        </div>
+
+        {/* Search Button */}
+        <Button
+          variant="hero"
+          size="xl"
+          onClick={handleSearch}
+          className="w-full"
+        >
+          <Search className="w-5 h-5" />
+          Search Flights
+        </Button>
+
+        {/* Quick Stats */}
+        <div className="flex flex-wrap items-center justify-center gap-6 mt-6 pt-6 border-t border-border/50">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span>Real-time prices</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <span>500+ airlines</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span>Best price guarantee</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
