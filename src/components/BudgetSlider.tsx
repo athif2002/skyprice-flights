@@ -1,6 +1,6 @@
+import { useState } from "react";
 import { DollarSign } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
 
 interface BudgetSliderProps {
   value: number;
@@ -10,7 +10,25 @@ interface BudgetSliderProps {
 }
 
 export function BudgetSlider({ value, onChange, min = 50, max = 2000 }: BudgetSliderProps) {
+  const [inputValue, setInputValue] = useState(value.toString());
   const percentage = ((value - min) / (max - min)) * 100;
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value.replace(/[^0-9]/g, "");
+    setInputValue(val);
+  };
+
+  const handleInputBlur = () => {
+    let numValue = parseInt(inputValue) || min;
+    numValue = Math.max(min, Math.min(max, numValue));
+    setInputValue(numValue.toString());
+    onChange(numValue);
+  };
+
+  const handleSliderChange = (values: number[]) => {
+    onChange(values[0]);
+    setInputValue(values[0].toString());
+  };
 
   return (
     <div className="w-full">
@@ -24,7 +42,15 @@ export function BudgetSlider({ value, onChange, min = 50, max = 2000 }: BudgetSl
           </div>
           <div className="flex-1">
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-bold text-foreground">${value}</span>
+              <span className="text-xl font-bold text-foreground">$</span>
+              <input
+                type="text"
+                value={inputValue}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+                onKeyDown={(e) => e.key === "Enter" && handleInputBlur()}
+                className="bg-transparent text-3xl font-bold text-foreground w-24 focus:outline-none focus:ring-2 focus:ring-primary/50 rounded px-1"
+              />
               <span className="text-sm text-muted-foreground">USD</span>
             </div>
           </div>
@@ -38,7 +64,7 @@ export function BudgetSlider({ value, onChange, min = 50, max = 2000 }: BudgetSl
           />
           <Slider
             value={[value]}
-            onValueChange={(values) => onChange(values[0])}
+            onValueChange={handleSliderChange}
             min={min}
             max={max}
             step={10}
