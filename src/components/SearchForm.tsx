@@ -4,13 +4,16 @@ import { Button } from "@/components/ui/button";
 import { AirportInput } from "./AirportInput";
 import { DatePicker } from "./DatePicker";
 import { BudgetSlider } from "./BudgetSlider";
+import { TripTypeToggle } from "./TripTypeToggle";
 import { toast } from "@/hooks/use-toast";
 
 export function SearchForm() {
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
-  const [travelDate, setTravelDate] = useState<Date | undefined>();
+  const [departureDate, setDepartureDate] = useState<Date | undefined>();
+  const [returnDate, setReturnDate] = useState<Date | undefined>();
   const [budget, setBudget] = useState(500);
+  const [isRoundTrip, setIsRoundTrip] = useState(false);
 
   const handleSwapAirports = () => {
     const temp = departure;
@@ -19,10 +22,19 @@ export function SearchForm() {
   };
 
   const handleSearch = () => {
-    if (!departure || !destination || !travelDate) {
+    if (!departure || !destination || !departureDate) {
       toast({
         title: "Missing information",
-        description: "Please fill in all fields to search for flights.",
+        description: "Please fill in all required fields to search for flights.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isRoundTrip && !returnDate) {
+      toast({
+        title: "Missing return date",
+        description: "Please select a return date for round trip flights.",
         variant: "destructive",
       });
       return;
@@ -38,11 +50,14 @@ export function SearchForm() {
     <div className="w-full max-w-5xl mx-auto">
       <div className="glass rounded-2xl p-6 md:p-8 shadow-card animate-slide-up">
         {/* Header */}
-        <div className="flex items-center gap-2 mb-6">
-          <Sparkles className="w-5 h-5 text-accent" />
-          <span className="text-sm font-medium text-muted-foreground">
-            Find your perfect flight within budget
-          </span>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-accent" />
+            <span className="text-sm font-medium text-muted-foreground">
+              Find your perfect flight within budget
+            </span>
+          </div>
+          <TripTypeToggle isRoundTrip={isRoundTrip} onChange={setIsRoundTrip} />
         </div>
 
         {/* Airport Inputs */}
@@ -76,12 +91,20 @@ export function SearchForm() {
         </div>
 
         {/* Date and Budget */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div className={`grid grid-cols-1 gap-6 mb-8 ${isRoundTrip ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           <DatePicker
-            label="Travel Date"
-            date={travelDate}
-            onDateChange={setTravelDate}
+            label="Departure Date"
+            date={departureDate}
+            onDateChange={setDepartureDate}
           />
+          {isRoundTrip && (
+            <DatePicker
+              label="Return Date"
+              date={returnDate}
+              onDateChange={setReturnDate}
+              minDate={departureDate}
+            />
+          )}
           <BudgetSlider value={budget} onChange={setBudget} />
         </div>
 

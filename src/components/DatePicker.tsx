@@ -14,10 +14,21 @@ interface DatePickerProps {
   label: string;
   date: Date | undefined;
   onDateChange: (date: Date | undefined) => void;
+  minDate?: Date;
 }
 
-export function DatePicker({ label, date, onDateChange }: DatePickerProps) {
+export function DatePicker({ label, date, onDateChange, minDate }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  const disabledDays = (day: Date) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (day < today) return true;
+    if (minDate && day < minDate) return true;
+    
+    return false;
+  };
 
   return (
     <div className="flex-1">
@@ -65,7 +76,7 @@ export function DatePicker({ label, date, onDateChange }: DatePickerProps) {
               onDateChange(newDate);
               setIsOpen(false);
             }}
-            disabled={(date) => date < new Date()}
+            disabled={disabledDays}
             initialFocus
             className="p-3 pointer-events-auto"
           />
