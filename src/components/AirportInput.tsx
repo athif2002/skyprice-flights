@@ -3,10 +3,8 @@ import { Plane, MapPin, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Airport {
-  ident: string;
   name: string;
   iata_code: string;
-  local_code: string;
 }
 
 interface AirportInputProps {
@@ -34,13 +32,11 @@ export function AirportInput({ label, placeholder, value, onChange, icon }: Airp
           .map((line) => {
             const parts = line.split(",");
             return {
-              ident: parts[0]?.trim() || "",
               name: parts[2]?.trim() || "",
               iata_code: parts[3]?.trim() || "",
-              local_code: parts[4]?.trim() || "",
             };
           })
-          .filter((a) => a.name && (a.iata_code || a.local_code)); // Only airports with names and codes
+          .filter((a) => a.name && a.iata_code); // Only airports with names AND IATA codes
         
         setAirports(parsed);
       } catch (error) {
@@ -61,15 +57,13 @@ export function AirportInput({ label, placeholder, value, onChange, icon }: Airp
       .filter(
         (airport) =>
           airport.name.toLowerCase().includes(searchTerm) ||
-          airport.iata_code?.toLowerCase().includes(searchTerm) ||
-          airport.local_code?.toLowerCase().includes(searchTerm)
+          airport.iata_code.toLowerCase().includes(searchTerm)
       )
       .slice(0, 8);
   }, [value, airports]);
 
   const handleSelect = (airport: Airport) => {
-    const code = airport.iata_code || airport.local_code;
-    onChange(`${airport.name} (${code})`);
+    onChange(`${airport.name} (${airport.iata_code})`);
     setShowSuggestions(false);
   };
 
@@ -120,24 +114,20 @@ export function AirportInput({ label, placeholder, value, onChange, icon }: Airp
       {/* Suggestions Dropdown */}
       {showSuggestions && value.length >= 2 && filteredAirports.length > 0 && (
         <div className="absolute z-50 w-full mt-2 py-2 rounded-xl border border-border bg-popover shadow-card animate-fade-in max-h-80 overflow-y-auto">
-          {filteredAirports.map((airport, index) => {
-            const code = airport.iata_code || airport.local_code;
-            return (
-              <button
-                key={`${airport.ident}-${index}`}
-                onClick={() => handleSelect(airport)}
-                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-secondary/50 transition-colors text-left"
-              >
-                <div className="w-12 h-10 rounded-lg bg-secondary flex items-center justify-center shrink-0">
-                  <span className="text-xs font-bold text-primary">{code}</span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-foreground truncate">{airport.name}</p>
-                  <p className="text-xs text-muted-foreground">{airport.ident}</p>
-                </div>
-              </button>
-            );
-          })}
+          {filteredAirports.map((airport, index) => (
+            <button
+              key={`${airport.iata_code}-${index}`}
+              onClick={() => handleSelect(airport)}
+              className="w-full px-4 py-3 flex items-center gap-3 hover:bg-secondary/50 transition-colors text-left"
+            >
+              <div className="w-12 h-10 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+                <span className="text-xs font-bold text-primary">{airport.iata_code}</span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-foreground truncate">{airport.name}</p>
+              </div>
+            </button>
+          ))}
         </div>
       )}
 
