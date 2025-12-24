@@ -8,6 +8,7 @@ import { TripTypeToggle } from "./TripTypeToggle";
 import { toast } from "@/hooks/use-toast";
 import { createAlert } from "@/lib/alerts";
 import { useAuth } from "@/hooks/useAuth";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function SearchForm() {
   const [departure, setDeparture] = useState("");
@@ -18,6 +19,7 @@ export function SearchForm() {
   const [isRoundTrip, setIsRoundTrip] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const handleSwapAirports = () => {
     const temp = departure;
@@ -58,6 +60,9 @@ export function SearchForm() {
       };
 
       await createAlert(payload);
+
+      // Invalidate and refetch alerts
+      await queryClient.invalidateQueries({ queryKey: ["alerts", user?.email] });
 
       toast({
         title: "Alert set",

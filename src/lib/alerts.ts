@@ -53,8 +53,11 @@ export async function fetchAlerts(email: string): Promise<Alert[]> {
     return [];
   }
 
+  // Normalize email (trim and lowercase for consistency)
+  const normalizedEmail = email.trim().toLowerCase();
+  
   const response = await fetch(
-    `${API_BASE_URL}/v1/alerts?email=${encodeURIComponent(email)}`,
+    `${API_BASE_URL}/v1/alerts?email=${encodeURIComponent(normalizedEmail)}`,
     {
       method: "GET",
     },
@@ -66,6 +69,80 @@ export async function fetchAlerts(email: string): Promise<Alert[]> {
   }
 
   const data = await response.json();
-  return Array.isArray(data) ? data : [];
+  
+  // Handle different response formats
+  if (Array.isArray(data)) {
+    return data;
+  }
+  
+  // If response is wrapped in an object, try common property names
+  if (data && typeof data === "object") {
+    if (Array.isArray(data.data)) {
+      return data.data;
+    }
+    if (Array.isArray(data.alerts)) {
+      return data.alerts;
+    }
+    if (Array.isArray(data.results)) {
+      return data.results;
+    }
+  }
+  
+  // Log unexpected format for debugging
+  console.warn("Unexpected API response format:", data);
+  return [];
+}
+
+export async function deleteAlert(alertId: string): Promise<void> {
+  if (!API_BASE_URL) {
+    throw new Error("Missing VITE_API_BASE_URL for alerts API.");
+  }
+
+  if (!alertId) {
+    throw new Error("Alert ID is required to delete an alert.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/v1/alerts/${alertId}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || "Failed to delete alert.");
+  }
+}
+
+export interface UpdateAlertPayload {
+  from?: string;
+  to?: string;
+  departureDate?: string | undefined;
+  returnDate?: string | null;
+  budget?: number;
+  roundTrip?: boolean;
+}
+
+export async function updateAlert(alertId: string, payload: UpdateAlertPayload): Promise<Alert> {
+  if (!API_BASE_URL) {
+    throw new Error("Missing VITE_API_BASE_URL for alerts API.");
+  }
+
+  if (!alertId) {
+    throw new Error("Alert ID is required to update an alert.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/v1/alerts/${alertId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || "Failed to update alert.");
+  }
+
+  return response.json();
 }
 

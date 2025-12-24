@@ -1,6 +1,5 @@
 import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
-import { AlertsSection } from "@/components/AlertsSection";
 
 const Index = () => {
   return (
@@ -8,7 +7,6 @@ const Index = () => {
       <Header />
       <main>
         <HeroSection />
-        <AlertsSection />
       </main>
     </div>
   );

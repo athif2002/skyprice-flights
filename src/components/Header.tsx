@@ -19,11 +19,14 @@ export function Header() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-8">
+          <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            Search
+          </Link>
+          <Link to="/alerts" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            My Alerts
+          </Link>
           <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
             How it works
-          </a>
-          <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-            Deals
           </a>
           <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
             Support
