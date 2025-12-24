@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { ArrowRightLeft, Search, Sparkles } from "lucide-react";
+import { ArrowRightLeft, Bell, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AirportInput } from "./AirportInput";
 import { DatePicker } from "./DatePicker";
 import { BudgetSlider } from "./BudgetSlider";
 import { TripTypeToggle } from "./TripTypeToggle";
 import { toast } from "@/hooks/use-toast";
+import { createAlert } from "@/lib/alerts";
+import { useAuth } from "@/hooks/useAuth";
 
 export function SearchForm() {
   const [departure, setDeparture] = useState("");
@@ -14,6 +16,8 @@ export function SearchForm() {
   const [returnDate, setReturnDate] = useState<Date | undefined>();
   const [budget, setBudget] = useState(500);
   const [isRoundTrip, setIsRoundTrip] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { user } = useAuth();
 
   const handleSwapAirports = () => {
     const temp = departure;
@@ -21,11 +25,11 @@ export function SearchForm() {
     setDestination(temp);
   };
 
-  const handleSearch = () => {
+  const handleSetAlert = async () => {
     if (!departure || !destination || !departureDate) {
       toast({
         title: "Missing information",
-        description: "Please fill in all required fields to search for flights.",
+        description: "Please fill in all required fields to set an alert.",
         variant: "destructive",
       });
       return;
@@ -40,10 +44,38 @@ export function SearchForm() {
       return;
     }
 
-    toast({
-      title: "Searching for flights...",
-      description: `Finding the best deals from ${departure} to ${destination} under $${budget}`,
-    });
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        from: departure,
+        to: destination,
+        departureDate: departureDate?.toISOString(),
+        returnDate: returnDate?.toISOString() ?? null,
+        budget,
+        roundTrip: isRoundTrip,
+        createdAt: new Date().toISOString(),
+        email: user?.email ?? null,
+      };
+
+      await createAlert(payload);
+
+      toast({
+        title: "Alert set",
+        description: `We'll watch flights from ${departure} to ${destination} under $${budget}.`,
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Could not set alert. Please try again.";
+      toast({
+        title: "Alert failed",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -91,7 +123,11 @@ export function SearchForm() {
         </div>
 
         {/* Date and Budget */}
-        <div className={`grid grid-cols-1 gap-6 mb-8 ${isRoundTrip ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+        <div
+          className={`grid grid-cols-1 gap-6 mb-8 ${
+            isRoundTrip ? "md:grid-cols-3" : "md:grid-cols-2"
+          }`}
+        >
           <DatePicker
             label="Departure Date"
             date={departureDate}
@@ -108,15 +144,16 @@ export function SearchForm() {
           <BudgetSlider value={budget} onChange={setBudget} />
         </div>
 
-        {/* Search Button */}
+        {/* Alert Button */}
         <Button
           variant="hero"
           size="xl"
-          onClick={handleSearch}
+          onClick={handleSetAlert}
           className="w-full"
+          disabled={isSubmitting}
         >
-          <Search className="w-5 h-5" />
-          Search Flights
+          <Bell className="w-5 h-5" />
+          {isSubmitting ? "Setting alert..." : "Set Alert"}
         </Button>
 
         {/* Quick Stats */}

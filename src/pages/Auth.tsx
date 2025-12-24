@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,14 +18,17 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { signIn, signUp, user, loading } = useAuth();
+  const [resetting, setResetting] = useState(false);
+  const { signIn, signUp, resetPassword, user, loading, emailVerified } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectReason = (location.state as { reason?: string } | null)?.reason;
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!loading && user && emailVerified) {
       navigate("/", { replace: true });
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, emailVerified, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,11 +59,13 @@ export default function Auth() {
         } else {
           toast({
             title: "Welcome back!",
-            description: "You have successfully signed in.",
+            description: emailVerified
+              ? "You have successfully signed in."
+              : "Signed in. Finish email verification to access your account.",
           });
         }
       } else {
-        const { error } = await signUp(email, password);
+        const { error, needsEmailVerification, userEmail } = await signUp(email, password);
         if (error) {
           toast({
             title: "Sign up failed",
@@ -71,14 +76,44 @@ export default function Auth() {
           });
         } else {
           toast({
-            title: "Account created!",
-            description: "You have successfully signed up.",
+            title: needsEmailVerification ? "Verify your email" : "Account created!",
+            description: needsEmailVerification
+              ? `We sent a verification link to ${userEmail ?? email}. You must verify before signing in.`
+              : "You have successfully signed up.",
           });
         }
       }
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handlePasswordReset = async () => {
+    const validation = authSchema.pick({ email: true }).safeParse({ email });
+    if (!validation.success) {
+      toast({
+        title: "Enter your email first",
+        description: "Provide a valid email to send a reset link.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setResetting(true);
+    const { error } = await resetPassword(email);
+    if (error) {
+      toast({
+        title: "Reset failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Check your email",
+        description: `If ${email} exists, a reset link is on the way.`,
+      });
+    }
+    setResetting(false);
   };
 
   if (loading) {
@@ -113,6 +148,16 @@ export default function Auth() {
                 ? "Sign in to access your saved searches"
                 : "Sign up to start finding the best flight deals"}
             </p>
+            {!emailVerified && user && (
+              <p className="text-amber-600 text-sm mt-2">
+                Please verify your email to continue.
+              </p>
+            )}
+            {redirectReason === "verify" && (
+              <p className="text-amber-600 text-sm mt-2">
+                We need to verify your email before granting access.
+              </p>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -140,6 +185,9 @@ export default function Auth() {
                 className="bg-input border-border text-foreground placeholder:text-muted-foreground"
                 required
               />
+              <p className="text-xs text-muted-foreground">
+                Use at least 6 characters. Repeated failed attempts may be rate limited.
+              </p>
             </div>
 
             <Button
@@ -156,6 +204,20 @@ export default function Auth() {
               )}
             </Button>
           </form>
+
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <button
+              type="button"
+              onClick={handlePasswordReset}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              disabled={resetting}
+            >
+              {resetting ? "Sending..." : "Forgot password?"}
+            </button>
+            <span className="text-muted-foreground">
+              {isLogin ? "Need an account?" : "Have an account?"}
+            </span>
+          </div>
 
           <div className="mt-6 text-center">
             <button

@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
 export function Header() {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, signOut, emailVerified } = useAuth();
 
   return (
     <header className="w-full py-6 px-6 md:px-8">
@@ -38,6 +38,11 @@ export function Header() {
               <span className="text-sm text-muted-foreground hidden sm:block">
                 {user.email}
               </span>
+              {!emailVerified && (
+                <span className="text-xs text-amber-600 hidden sm:block">
+                  Verify email
+                </span>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
