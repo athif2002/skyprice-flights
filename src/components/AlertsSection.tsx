@@ -251,8 +251,9 @@ export function AlertsSection() {
         payload.end_range = editEndRange?.toISOString();
       }
 
-      if (editRoundTrip) {
-        payload.returnDate = editReturnDate?.toISOString() ?? null;
+      // Only include returnDate if it has a value
+      if (editRoundTrip && editReturnDate) {
+        payload.returnDate = editReturnDate.toISOString();
       }
 
       updateMutation.mutate({ alertId: alertToEdit._id, payload });

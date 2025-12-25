@@ -98,9 +98,10 @@ export function SearchForm() {
         payload.end_range = endRange?.toISOString();
       }
 
-      payload.returnDate = isRoundTrip
-        ? returnDate?.toISOString() ?? null
-        : null;
+      // Only include returnDate if it has a value
+      if (isRoundTrip && returnDate) {
+        payload.returnDate = returnDate.toISOString();
+      }
 
       await createAlert(payload);
 
