@@ -3,19 +3,29 @@ import { ArrowRightLeft, Bell, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AirportInput } from "./AirportInput";
 import { DatePicker } from "./DatePicker";
+import { DateRangePicker } from "./DateRangePicker";
 import { BudgetSlider } from "./BudgetSlider";
 import { TripTypeToggle } from "./TripTypeToggle";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { createAlert } from "@/lib/alerts";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
+import { extractIataCode } from "@/lib/utils";
 
 export function SearchForm() {
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
+  const [departureDateType, setDepartureDateType] = useState<
+    "single_date" | "date_range"
+  >("single_date");
   const [departureDate, setDepartureDate] = useState<Date | undefined>();
+  const [startRange, setStartRange] = useState<Date | undefined>();
+  const [endRange, setEndRange] = useState<Date | undefined>();
   const [returnDate, setReturnDate] = useState<Date | undefined>();
-  const [budget, setBudget] = useState(500);
+  const [priceMode, setPriceMode] = useState<"cheapest" | "budget">("budget");
+  const [budget, setBudget] = useState(50000);
   const [isRoundTrip, setIsRoundTrip] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { user } = useAuth();
@@ -28,10 +38,28 @@ export function SearchForm() {
   };
 
   const handleSetAlert = async () => {
-    if (!departure || !destination || !departureDate) {
+    if (!departure || !destination) {
       toast({
         title: "Missing information",
         description: "Please fill in all required fields to set an alert.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (departureDateType === "single_date" && !departureDate) {
+      toast({
+        title: "Missing departure date",
+        description: "Please select a departure date.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (departureDateType === "date_range" && (!startRange || !endRange)) {
+      toast({
+        title: "Missing date range",
+        description: "Please select both start and end dates for the range.",
         variant: "destructive",
       });
       return;
@@ -48,25 +76,40 @@ export function SearchForm() {
 
     setIsSubmitting(true);
     try {
-      const payload = {
-        from: departure,
-        to: destination,
-        departureDate: departureDate?.toISOString(),
-        returnDate: returnDate?.toISOString() ?? null,
-        budget,
+      const payload: any = {
+        from: extractIataCode(departure),
+        to: extractIataCode(destination),
+        budget: Math.round(budget * 1.1), // Increase budget by 10%
         roundTrip: isRoundTrip,
         createdAt: new Date().toISOString(),
         email: user?.email ?? null,
+        alert_type: departureDateType,
+        price_mode: priceMode,
       };
+
+      if (departureDateType === "single_date") {
+        payload.departureDate = departureDate?.toISOString();
+      } else {
+        payload.start_range = startRange?.toISOString();
+        payload.end_range = endRange?.toISOString();
+      }
+
+      payload.returnDate = isRoundTrip
+        ? returnDate?.toISOString() ?? null
+        : null;
 
       await createAlert(payload);
 
       // Invalidate and refetch alerts
-      await queryClient.invalidateQueries({ queryKey: ["alerts", user?.email] });
+      await queryClient.invalidateQueries({
+        queryKey: ["alerts", user?.email],
+      });
 
       toast({
         title: "Alert set",
-        description: `We'll watch flights from ${departure} to ${destination} under $${budget}.`,
+        description: `We'll watch flights from ${departure} to ${destination} under ₹${budget.toLocaleString(
+          "en-IN"
+        )}.`,
       });
     } catch (error) {
       const message =
@@ -127,27 +170,154 @@ export function SearchForm() {
           />
         </div>
 
+        {/* Departure Date Type and Price Mode Selection */}
+        <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wider">
+              Departure Date Type
+            </label>
+            <RadioGroup
+              value={departureDateType}
+              onValueChange={(value) => {
+                setDepartureDateType(value as "single_date" | "date_range");
+                setDepartureDate(undefined);
+                setStartRange(undefined);
+                setEndRange(undefined);
+              }}
+              className="flex gap-6"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="single_date" id="single_date" />
+                <Label
+                  htmlFor="single_date"
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  Single Date
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="date_range" id="date_range" />
+                <Label
+                  htmlFor="date_range"
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  Date Range
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+          {/* Price Mode - Desktop: shown here, Mobile: hidden */}
+          <div className="hidden md:block">
+            <label className="block text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wider">
+              Price Mode
+            </label>
+            <RadioGroup
+              value={priceMode}
+              onValueChange={(value) =>
+                setPriceMode(value as "cheapest" | "budget")
+              }
+              className="flex gap-6"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="cheapest" id="cheapest" />
+                <Label
+                  htmlFor="cheapest"
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  Cheapest
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="budget" id="budget" />
+                <Label
+                  htmlFor="budget"
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  Budget
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+        </div>
+
         {/* Date and Budget */}
         <div
           className={`grid grid-cols-1 gap-6 mb-8 ${
             isRoundTrip ? "md:grid-cols-3" : "md:grid-cols-2"
           }`}
         >
-          <DatePicker
-            label="Departure Date"
-            date={departureDate}
-            onDateChange={setDepartureDate}
-          />
+          {departureDateType === "single_date" ? (
+            <DatePicker
+              label="Departure Date"
+              date={departureDate}
+              onDateChange={setDepartureDate}
+            />
+          ) : (
+            <DateRangePicker
+              label="Departure Date Range"
+              startDate={startRange}
+              endDate={endRange}
+              onStartDateChange={setStartRange}
+              onEndDateChange={setEndRange}
+            />
+          )}
           {isRoundTrip && (
             <DatePicker
               label="Return Date"
               date={returnDate}
               onDateChange={setReturnDate}
-              minDate={departureDate}
+              minDate={
+                departureDateType === "single_date" ? departureDate : endRange
+              }
             />
           )}
-          <BudgetSlider value={budget} onChange={setBudget} />
+          {/* Budget Slider - Desktop: shown in grid, Mobile: hidden */}
+          {priceMode === "budget" && (
+            <div className="hidden md:block">
+              <BudgetSlider value={budget} onChange={setBudget} />
+            </div>
+          )}
         </div>
+
+        {/* Price Mode - Mobile: shown below calendar, Desktop: hidden */}
+        <div className="mb-6 md:hidden">
+          <label className="block text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wider">
+            Price Mode
+          </label>
+          <RadioGroup
+            value={priceMode}
+            onValueChange={(value) =>
+              setPriceMode(value as "cheapest" | "budget")
+            }
+            className="flex gap-6"
+          >
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="cheapest" id="cheapest_mobile" />
+              <Label
+                htmlFor="cheapest_mobile"
+                className="text-sm font-normal cursor-pointer"
+              >
+                Cheapest
+              </Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="budget" id="budget_mobile" />
+              <Label
+                htmlFor="budget_mobile"
+                className="text-sm font-normal cursor-pointer"
+              >
+                Budget
+              </Label>
+            </div>
+          </RadioGroup>
+        </div>
+
+        {/* Budget Slider - Mobile: shown below price mode, Desktop: hidden */}
+        {priceMode === "budget" && (
+          <div className="mb-6 md:hidden">
+            <BudgetSlider value={budget} onChange={setBudget} />
+          </div>
+        )}
 
         {/* Alert Button */}
         <Button

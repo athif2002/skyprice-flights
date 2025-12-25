@@ -3,12 +3,16 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 interface CreateAlertPayload {
   from: string;
   to: string;
-  departureDate: string | undefined;
-  returnDate: string | null;
+  departureDate?: string | undefined;
+  returnDate?: string | null;
   budget: number;
   roundTrip: boolean;
   createdAt: string;
   email?: string | null;
+  alert_type: "single_date" | "date_range";
+  start_range?: string;
+  end_range?: string;
+  price_mode: "cheapest" | "budget";
 }
 
 export interface Alert {
@@ -21,6 +25,10 @@ export interface Alert {
   roundTrip: boolean;
   createdAt: string;
   email?: string | null;
+  alert_type?: "single_date" | "date_range";
+  start_range?: string;
+  end_range?: string;
+  price_mode?: "cheapest" | "budget";
 }
 
 export async function createAlert(payload: CreateAlertPayload) {
@@ -119,6 +127,10 @@ export interface UpdateAlertPayload {
   returnDate?: string | null;
   budget?: number;
   roundTrip?: boolean;
+  alert_type?: "single_date" | "date_range";
+  start_range?: string;
+  end_range?: string;
+  price_mode?: "cheapest" | "budget";
 }
 
 export async function updateAlert(alertId: string, payload: UpdateAlertPayload): Promise<Alert> {

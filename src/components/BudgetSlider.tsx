@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DollarSign } from "lucide-react";
+import { IndianRupee } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 
 interface BudgetSliderProps {
@@ -9,7 +9,7 @@ interface BudgetSliderProps {
   max?: number;
 }
 
-export function BudgetSlider({ value, onChange, min = 50, max = 2000 }: BudgetSliderProps) {
+export function BudgetSlider({ value, onChange, min = 1000, max = 200000 }: BudgetSliderProps) {
   const [inputValue, setInputValue] = useState(value.toString());
   const percentage = ((value - min) / (max - min)) * 100;
 
@@ -38,20 +38,20 @@ export function BudgetSlider({ value, onChange, min = 50, max = 2000 }: BudgetSl
       <div className="rounded-xl border border-border bg-secondary/30 px-4 py-4 hover:border-muted-foreground/50 transition-all duration-300">
         <div className="flex items-center gap-4 mb-4">
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-accent/20 text-accent">
-            <DollarSign className="w-5 h-5" />
+            <IndianRupee className="w-5 h-5" />
           </div>
           <div className="flex-1">
             <div className="flex items-baseline gap-1">
-              <span className="text-xl font-bold text-foreground">$</span>
+              <span className="text-xl font-bold text-foreground">₹</span>
               <input
                 type="text"
                 value={inputValue}
                 onChange={handleInputChange}
                 onBlur={handleInputBlur}
                 onKeyDown={(e) => e.key === "Enter" && handleInputBlur()}
-                className="bg-transparent text-3xl font-bold text-foreground w-24 focus:outline-none focus:ring-2 focus:ring-primary/50 rounded px-1"
+                className="bg-transparent text-3xl font-bold text-foreground w-32 focus:outline-none focus:ring-2 focus:ring-primary/50 rounded px-1"
               />
-              <span className="text-sm text-muted-foreground">USD</span>
+              <span className="text-sm text-muted-foreground">INR</span>
             </div>
           </div>
         </div>
@@ -67,14 +67,14 @@ export function BudgetSlider({ value, onChange, min = 50, max = 2000 }: BudgetSl
             onValueChange={handleSliderChange}
             min={min}
             max={max}
-            step={10}
+            step={1000}
             className="relative z-10"
           />
         </div>
         
         <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-          <span>${min}</span>
-          <span>${max}+</span>
+          <span>₹{min.toLocaleString("en-IN")}</span>
+          <span>₹{max.toLocaleString("en-IN")}+</span>
         </div>
       </div>
     </div>
