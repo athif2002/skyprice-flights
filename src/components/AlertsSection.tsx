@@ -339,17 +339,24 @@ export function AlertsSection() {
 
       {!isLoading && !isError && data && data.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
-          {data.map((alert) => (
-            <Card
-              key={alert._id ?? `${alert.from}-${alert.to}-${alert.createdAt}`}
-              className="glass"
-            >
+          {data.map((alert) => {
+            // Safety check for alert data
+            if (!alert || (!alert.from && !alert.to)) {
+              return null;
+            }
+            return (
+              <Card
+                key={alert._id ?? `${alert.from}-${alert.to}-${alert.createdAt}`}
+                className="glass"
+              >
               <CardHeader>
                 <CardTitle className="text-base">
                   {alert.from} → {alert.to}
                 </CardTitle>
                 <CardDescription>
-                  Budget up to ₹{alert.budget.toLocaleString("en-IN")} •{" "}
+                  {alert.price_mode === "budget" && alert.budget
+                    ? `Budget up to ₹${alert.budget.toLocaleString("en-IN")} • `
+                    : "Cheapest price • "}
                   {alert.roundTrip ? "Round trip" : "One way"}
                 </CardDescription>
               </CardHeader>
@@ -394,8 +401,9 @@ export function AlertsSection() {
                   Delete
                 </Button>
               </CardFooter>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
 

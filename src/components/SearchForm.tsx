@@ -92,10 +92,16 @@ export function SearchForm() {
       }
 
       if (departureDateType === "single_date") {
-        payload.departureDate = departureDate?.toISOString();
+        if (departureDate) {
+          payload.departureDate = departureDate.toISOString();
+        }
       } else {
-        payload.start_range = startRange?.toISOString();
-        payload.end_range = endRange?.toISOString();
+        if (startRange) {
+          payload.start_range = startRange.toISOString();
+        }
+        if (endRange) {
+          payload.end_range = endRange.toISOString();
+        }
       }
 
       // Only include returnDate if it has a value
