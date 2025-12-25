@@ -5,7 +5,7 @@ interface CreateAlertPayload {
   to: string;
   departureDate?: string | undefined;
   returnDate?: string | null;
-  budget: number;
+  budget?: number;
   roundTrip: boolean;
   createdAt: string;
   email?: string | null;

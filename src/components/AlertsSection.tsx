@@ -234,11 +234,15 @@ export function AlertsSection() {
       const payload: UpdateAlertPayload = {
         from: extractIataCode(editDeparture),
         to: extractIataCode(editDestination),
-        budget: Math.round(editBudget * 1.1), // Increase budget by 10%
         roundTrip: editRoundTrip,
         alert_type: editDepartureDateType,
         price_mode: editPriceMode,
       };
+
+      // Only include budget if price_mode is "budget"
+      if (editPriceMode === "budget") {
+        payload.budget = Math.round(editBudget * 1.1); // Increase budget by 10%
+      }
 
       if (editDepartureDateType === "single_date") {
         payload.departureDate = editDepartureDate?.toISOString();

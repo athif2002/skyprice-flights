@@ -79,13 +79,17 @@ export function SearchForm() {
       const payload: any = {
         from: extractIataCode(departure),
         to: extractIataCode(destination),
-        budget: Math.round(budget * 1.1), // Increase budget by 10%
         roundTrip: isRoundTrip,
         createdAt: new Date().toISOString(),
         email: user?.email ?? null,
         alert_type: departureDateType,
         price_mode: priceMode,
       };
+
+      // Only include budget if price_mode is "budget"
+      if (priceMode === "budget") {
+        payload.budget = Math.round(budget * 1.1); // Increase budget by 10%
+      }
 
       if (departureDateType === "single_date") {
         payload.departureDate = departureDate?.toISOString();
