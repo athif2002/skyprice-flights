@@ -3,7 +3,7 @@ import { HeroSection } from "@/components/HeroSection";
 
 const Index = () => {
   return (
-    <div className="min-h-screen gradient-sky">
+    <div className="min-h-screen bg-background">
       <Header />
       <main>
         <HeroSection />

@@ -19,7 +19,7 @@ export function HeroSection() {
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight mb-6 animate-slide-up">
           Find flights that fit
           <br />
-          <span className="text-gradient">your budget</span>
+          <span className="text-accent">your budget</span>
         </h1>
         
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: "0.1s" }}>

@@ -3,7 +3,7 @@ import { AlertsSection } from "@/components/AlertsSection";
 
 const Alerts = () => {
   return (
-    <div className="min-h-screen gradient-sky">
+    <div className="min-h-screen bg-background">
       <Header />
       <main className="pt-8">
         <AlertsSection />

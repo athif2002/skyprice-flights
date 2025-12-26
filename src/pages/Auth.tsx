@@ -118,14 +118,14 @@ export default function Auth() {
 
   if (loading) {
     return (
-      <div className="min-h-screen gradient-sky flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen gradient-sky flex items-center justify-center px-4">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-8">
@@ -133,7 +133,7 @@ export default function Auth() {
             <Plane className="w-6 h-6 text-primary-foreground -rotate-45" />
           </div>
           <span className="text-2xl font-bold text-foreground tracking-tight">
-            Sky<span className="text-gradient">Price</span>
+            Sky<span className="text-accent">Price</span>
           </span>
         </div>
 
@@ -192,7 +192,8 @@ export default function Auth() {
 
             <Button
               type="submit"
-              className="w-full gradient-sunset text-accent-foreground font-semibold"
+              variant="hero"
+              className="w-full font-semibold"
               disabled={isSubmitting}
             >
               {isSubmitting ? (

@@ -6,55 +6,70 @@
 
 @layer base {
   :root {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
+    /* Background - #F7F9FC */
+    --background: 210 40% 98%;
+    /* Dark Text - #0E1A2D */
+    --foreground: 215 53% 12%;
 
-    --card: 222 47% 13%;
-    --card-foreground: 210 40% 98%;
+    /* Card - White with slight tint */
+    --card: 0 0% 100%;
+    --card-foreground: 215 53% 12%;
 
-    --popover: 222 47% 15%;
-    --popover-foreground: 210 40% 98%;
+    /* Popover - White */
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 53% 12%;
 
-    --primary: 199 89% 48%;
-    --primary-foreground: 222 47% 11%;
+    /* Primary Blue Main - #0D6EBF */
+    --primary: 204 87% 40%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 222 47% 20%;
-    --secondary-foreground: 210 40% 98%;
+    /* Muted - #E8ECF0 */
+    --secondary: 210 20% 93%;
+    --secondary-foreground: 215 53% 12%;
 
-    --muted: 222 47% 18%;
-    --muted-foreground: 215 20% 65%;
+    /* Muted - #E8ECF0 */
+    --muted: 210 20% 93%;
+    /* Muted Text - #5E6E82 */
+    --muted-foreground: 215 16% 44%;
 
-    --accent: 15 90% 60%;
-    --accent-foreground: 222 47% 11%;
+    /* Accent Coral Main - #E86F4A */
+    --accent: 15 78% 60%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    /* Destructive - using accent coral for consistency */
+    --destructive: 15 78% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 222 47% 25%;
-    --input: 222 47% 20%;
-    --ring: 199 89% 48%;
+    /* Border - #E8ECF0 */
+    --border: 210 20% 93%;
+    /* Input - #E8ECF0 */
+    --input: 210 20% 93%;
+    /* Primary Blue Main - #0D6EBF */
+    --ring: 204 87% 40%;
 
     --radius: 0.75rem;
 
-    /* Custom SkyPrice tokens */
-    --gradient-sky: linear-gradient(135deg, hsl(222 47% 11%) 0%, hsl(220 60% 20%) 50%, hsl(199 70% 25%) 100%);
-    --gradient-sunset: linear-gradient(135deg, hsl(199 89% 48%) 0%, hsl(15 90% 60%) 100%);
-    --gradient-card: linear-gradient(135deg, hsl(222 47% 15% / 0.8) 0%, hsl(222 47% 12% / 0.9) 100%);
+    /* Custom SkyPrice tokens - Light theme */
+    --gradient-sky: linear-gradient(135deg, hsl(210 40% 98%) 0%, hsl(210 30% 96%) 50%, hsl(210 40% 98%) 100%);
+    --gradient-sunset: linear-gradient(135deg, hsl(204 87% 40%) 0%, hsl(15 78% 60%) 100%);
+    --gradient-card: linear-gradient(135deg, hsl(0 0% 100% / 0.9) 0%, hsl(210 20% 93% / 0.8) 100%);
     
-    --glass-background: hsl(222 47% 15% / 0.6);
-    --glass-border: hsl(210 40% 98% / 0.1);
+    /* Glass effect - light theme (white cards with subtle blue-tinted borders) */
+    --glass-background: hsl(0 0% 100% / 0.95);
+    --glass-border: hsl(210 20% 93% / 0.8);
     
-    --shadow-glow: 0 0 60px hsl(199 89% 48% / 0.15);
-    --shadow-card: 0 25px 50px -12px hsl(222 47% 5% / 0.5);
+    /* Blue-tinted shadows for visual cohesion (matching landing page) */
+    --shadow-glow: 0 0 60px hsl(204 87% 40% / 0.15);
+    --shadow-card: 0 4px 12px -2px hsl(204 87% 40% / 0.08), 0 2px 4px -1px hsl(204 87% 40% / 0.06);
 
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 199 89% 48%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 222 47% 20%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 25%;
-    --sidebar-ring: 199 89% 48%;
+    --sidebar-background: 210 40% 98%;
+    --sidebar-foreground: 215 53% 12%;
+    --sidebar-primary: 204 87% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 15 78% 60%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 210 20% 93%;
+    --sidebar-ring: 204 87% 40%;
   }
 
   .dark {

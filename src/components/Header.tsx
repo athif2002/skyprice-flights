@@ -14,7 +14,7 @@ export function Header() {
             <Plane className="w-5 h-5 text-primary-foreground -rotate-45" />
           </div>
           <span className="text-xl font-bold text-foreground tracking-tight">
-            Sky<span className="text-gradient">Price</span>
+            Sky<span className="text-accent">Price</span>
           </span>
         </Link>
 
