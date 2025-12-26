@@ -28,3 +28,19 @@ export function extractIataCode(airportString: string): string {
   // Fallback: return the original string (might already be IATA code from API)
   return airportString.trim();
 }
+
+/**
+ * Formats a Date object as a date-only string (YYYY-MM-DD) to avoid timezone issues.
+ * This preserves the exact date the user selected without timezone conversion.
+ * @param date - The Date object to format
+ * @returns Date string in YYYY-MM-DD format, or undefined if date is undefined
+ */
+export function formatDateOnly(date: Date | undefined): string | undefined {
+  if (!date) return undefined;
+  
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  
+  return `${year}-${month}-${day}`;
+}

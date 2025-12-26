@@ -12,7 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import { createAlert } from "@/lib/alerts";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
-import { extractIataCode } from "@/lib/utils";
+import { extractIataCode, formatDateOnly } from "@/lib/utils";
 
 export function SearchForm() {
   const [departure, setDeparture] = useState("");
@@ -92,15 +92,15 @@ export function SearchForm() {
       }
 
       if (departureDateType === "single_date") {
-        payload.departureDate = departureDate?.toISOString();
+        payload.departureDate = formatDateOnly(departureDate);
       } else {
-        payload.start_range = startRange?.toISOString();
-        payload.end_range = endRange?.toISOString();
+        payload.start_range = formatDateOnly(startRange);
+        payload.end_range = formatDateOnly(endRange);
       }
 
       // Only include returnDate if it has a value
       if (isRoundTrip && returnDate) {
-        payload.returnDate = returnDate.toISOString();
+        payload.returnDate = formatDateOnly(returnDate);
       }
 
       await createAlert(payload);

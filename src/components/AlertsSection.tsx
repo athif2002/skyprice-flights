@@ -44,7 +44,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { Edit, Trash2 } from "lucide-react";
-import { extractIataCode } from "@/lib/utils";
+import { extractIataCode, formatDateOnly } from "@/lib/utils";
 
 export function AlertsSection() {
   const { user } = useAuth();
@@ -261,15 +261,15 @@ export function AlertsSection() {
       }
 
       if (editDepartureDateType === "single_date") {
-        payload.departureDate = editDepartureDate?.toISOString();
+        payload.departureDate = formatDateOnly(editDepartureDate);
       } else {
-        payload.start_range = editStartRange?.toISOString();
-        payload.end_range = editEndRange?.toISOString();
+        payload.start_range = formatDateOnly(editStartRange);
+        payload.end_range = formatDateOnly(editEndRange);
       }
 
       // Only include returnDate if it has a value
       if (editRoundTrip && editReturnDate) {
-        payload.returnDate = editReturnDate.toISOString();
+        payload.returnDate = formatDateOnly(editReturnDate);
       }
 
       updateMutation.mutate({ alertId: alertToEdit._id, payload });
