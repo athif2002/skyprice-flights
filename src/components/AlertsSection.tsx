@@ -77,9 +77,25 @@ export function AlertsSection() {
 
   const { data, isLoading, isError, error } = useQuery<Alert[]>({
     queryKey: ["alerts", email],
-    queryFn: () => fetchAlerts(email),
+    queryFn: () => {
+      console.log("Fetching alerts for email:", email);
+      return fetchAlerts(email);
+    },
     enabled: Boolean(email) && Boolean(apiBaseUrl),
-    retry: false,
+    retry: 2, // Retry up to 2 times on errors
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep cached data for 10 minutes (formerly cacheTime)
+    // Use cached data as placeholder when refetching
+    placeholderData: (previousData) => previousData,
+  });
+
+  // Debug logging
+  console.log("AlertsSection state:", {
+    isLoading,
+    isError,
+    dataLength: data?.length,
+    data,
+    error,
   });
 
   const deleteMutation = useMutation({
@@ -175,7 +191,7 @@ export function AlertsSection() {
       alert.returnDate ? new Date(alert.returnDate) : undefined
     );
     setEditPriceMode(alert.price_mode || "budget");
-    setEditBudget(alert.budget);
+    setEditBudget(alert.budget || 50000); // Default if budget is missing
     setEditRoundTrip(alert.roundTrip);
     setEditDialogOpen(true);
   };
@@ -339,63 +355,80 @@ export function AlertsSection() {
 
       {!isLoading && !isError && data && data.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
-          {data.map((alert) => (
-            <Card
-              key={alert._id ?? `${alert.from}-${alert.to}-${alert.createdAt}`}
-              className="glass"
-            >
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {alert.from} → {alert.to}
-                </CardTitle>
-                <CardDescription>
-                  Budget up to ₹{alert.budget.toLocaleString("en-IN")} •{" "}
-                  {alert.roundTrip ? "Round trip" : "One way"}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0 text-xs text-muted-foreground space-y-1">
-                {alert.alert_type === "date_range" &&
-                alert.start_range &&
-                alert.end_range ? (
+          {data.map((alert) => {
+            // Safety check for invalid alert data
+            if (!alert || (!alert.from && !alert.to)) {
+              console.warn("Invalid alert data:", alert);
+              return null;
+            }
+
+            return (
+              <Card
+                key={
+                  alert._id ?? `${alert.from}-${alert.to}-${alert.createdAt}`
+                }
+                className="glass"
+              >
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {alert.from} → {alert.to}
+                  </CardTitle>
+                  <CardDescription>
+                    {alert.price_mode === "budget" && alert.budget
+                      ? `Budget up to ₹${alert.budget.toLocaleString(
+                          "en-IN"
+                        )} • `
+                      : "Cheapest price • "}
+                    {alert.roundTrip ? "Round trip" : "One way"}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-0 text-xs text-muted-foreground space-y-1">
+                  {alert.alert_type === "date_range" &&
+                  alert.start_range &&
+                  alert.end_range ? (
+                    <div>
+                      Depart Range:{" "}
+                      {new Date(alert.start_range).toLocaleDateString()} -{" "}
+                      {new Date(alert.end_range).toLocaleDateString()}
+                    </div>
+                  ) : alert.departureDate ? (
+                    <div>
+                      Depart:{" "}
+                      {new Date(alert.departureDate).toLocaleDateString()}
+                    </div>
+                  ) : null}
+                  {alert.returnDate && (
+                    <div>
+                      Return: {new Date(alert.returnDate).toLocaleDateString()}
+                    </div>
+                  )}
                   <div>
-                    Depart Range:{" "}
-                    {new Date(alert.start_range).toLocaleDateString()} -{" "}
-                    {new Date(alert.end_range).toLocaleDateString()}
+                    Created: {new Date(alert.createdAt).toLocaleString()}
                   </div>
-                ) : alert.departureDate ? (
-                  <div>
-                    Depart: {new Date(alert.departureDate).toLocaleDateString()}
-                  </div>
-                ) : null}
-                {alert.returnDate && (
-                  <div>
-                    Return: {new Date(alert.returnDate).toLocaleDateString()}
-                  </div>
-                )}
-                <div>Created: {new Date(alert.createdAt).toLocaleString()}</div>
-              </CardContent>
-              <CardFooter className="flex gap-2 pt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleEditClick(alert)}
-                  className="flex-1"
-                >
-                  <Edit className="w-4 h-4 mr-2" />
-                  Edit
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleDeleteClick(alert)}
-                  className="flex-1"
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Delete
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+                </CardContent>
+                <CardFooter className="flex gap-2 pt-4">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleEditClick(alert)}
+                    className="flex-1"
+                  >
+                    <Edit className="w-4 h-4 mr-2" />
+                    Edit
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => handleDeleteClick(alert)}
+                    className="flex-1"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete
+                  </Button>
+                </CardFooter>
+              </Card>
+            );
+          })}
         </div>
       )}
 

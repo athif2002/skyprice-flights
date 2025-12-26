@@ -21,7 +21,7 @@ export interface Alert {
   to: string;
   departureDate?: string;
   returnDate?: string | null;
-  budget: number;
+  budget?: number; // Made optional since price_mode can be "cheapest"
   roundTrip: boolean;
   createdAt: string;
   email?: string | null;
@@ -52,6 +52,9 @@ export async function createAlert(payload: CreateAlertPayload) {
   return response.json();
 }
 
+// Store last successful fetch per email to use on 304
+const lastSuccessfulDataCache = new Map<string, Alert[]>();
+
 export async function fetchAlerts(email: string): Promise<Alert[]> {
   if (!API_BASE_URL) {
     throw new Error("Missing VITE_API_BASE_URL for alerts API.");
@@ -68,8 +71,21 @@ export async function fetchAlerts(email: string): Promise<Alert[]> {
     `${API_BASE_URL}/v1/alerts?email=${encodeURIComponent(normalizedEmail)}`,
     {
       method: "GET",
+      // Let browser handle caching naturally (no cache-control headers to avoid CORS issues)
     },
   );
+
+  // Handle 304 Not Modified - return last successful data for this email
+  if (response.status === 304) {
+    console.log("Received 304 Not Modified - using cached data for", normalizedEmail);
+    // Return last successful data for this email if available, otherwise empty array
+    const cachedData = lastSuccessfulDataCache.get(normalizedEmail);
+    if (cachedData) {
+      return cachedData;
+    }
+    // If no cached data, return empty array (React Query will use placeholderData)
+    return [];
+  }
 
   if (!response.ok) {
     const text = await response.text();
@@ -77,21 +93,31 @@ export async function fetchAlerts(email: string): Promise<Alert[]> {
   }
 
   const data = await response.json();
-  
+  const parsedData = parseAlertsResponse(data);
+  // Store successful data for this email for future 304 responses
+  lastSuccessfulDataCache.set(normalizedEmail, parsedData);
+  return parsedData;
+}
+
+function parseAlertsResponse(data: any): Alert[] {
   // Handle different response formats
   if (Array.isArray(data)) {
+    console.log("Fetched alerts (array format):", data.length);
     return data;
   }
   
   // If response is wrapped in an object, try common property names
   if (data && typeof data === "object") {
     if (Array.isArray(data.data)) {
+      console.log("Fetched alerts (data.data format):", data.data.length);
       return data.data;
     }
     if (Array.isArray(data.alerts)) {
+      console.log("Fetched alerts (data.alerts format):", data.alerts.length);
       return data.alerts;
     }
     if (Array.isArray(data.results)) {
+      console.log("Fetched alerts (data.results format):", data.results.length);
       return data.results;
     }
   }
