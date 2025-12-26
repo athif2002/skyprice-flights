@@ -118,29 +118,35 @@ export default function Auth() {
 
   if (loading) {
     return (
-      <div className="min-h-screen gradient-sky flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen gradient-sky flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
+      {/* Background decoration */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/4 -right-32 w-[400px] h-[400px] bg-accent/10 rounded-full blur-[120px]" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md">
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent shadow-lg">
+          <div className="flex items-center justify-center w-12 h-12 rounded-xl gradient-hero shadow-soft">
             <Plane className="w-6 h-6 text-primary-foreground -rotate-45" />
           </div>
-          <span className="text-2xl font-bold text-foreground tracking-tight">
+          <span className="font-display text-2xl font-bold text-foreground tracking-tight">
             Sky<span className="text-gradient">Price</span>
           </span>
         </div>
 
         {/* Auth Card */}
-        <div className="glass rounded-2xl p-8 shadow-card">
+        <div className="bg-card border border-border rounded-2xl p-8 shadow-card">
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-foreground mb-2">
+            <h1 className="font-display text-2xl font-bold text-foreground mb-2">
               {isLogin ? "Welcome back" : "Create an account"}
             </h1>
             <p className="text-muted-foreground">
@@ -149,50 +155,52 @@ export default function Auth() {
                 : "Sign up to start finding the best flight deals"}
             </p>
             {!emailVerified && user && (
-              <p className="text-amber-600 text-sm mt-2">
+              <p className="text-accent text-sm mt-2 font-medium">
                 Please verify your email to continue.
               </p>
             )}
             {redirectReason === "verify" && (
-              <p className="text-amber-600 text-sm mt-2">
+              <p className="text-accent text-sm mt-2 font-medium">
                 We need to verify your email before granting access.
               </p>
             )}
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-foreground">Email</Label>
+              <Label htmlFor="email" className="text-foreground font-medium">Email</Label>
               <Input
                 id="email"
                 type="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-input border-border text-foreground placeholder:text-muted-foreground"
+                className="h-12 bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors"
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground">Password</Label>
+              <Label htmlFor="password" className="text-foreground font-medium">Password</Label>
               <Input
                 id="password"
                 type="password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="bg-input border-border text-foreground placeholder:text-muted-foreground"
+                className="h-12 bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:bg-background transition-colors"
                 required
               />
               <p className="text-xs text-muted-foreground">
-                Use at least 6 characters. Repeated failed attempts may be rate limited.
+                Use at least 6 characters.
               </p>
             </div>
 
             <Button
               type="submit"
-              className="w-full gradient-sunset text-accent-foreground font-semibold"
+              variant="hero"
+              size="lg"
+              className="w-full"
               disabled={isSubmitting}
             >
               {isSubmitting ? (
@@ -205,29 +213,27 @@ export default function Auth() {
             </Button>
           </form>
 
-          <div className="mt-4 flex items-center justify-between text-sm">
+          <div className="mt-6 flex items-center justify-between text-sm">
             <button
               type="button"
               onClick={handlePasswordReset}
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="text-primary hover:text-primary/80 font-medium transition-colors"
               disabled={resetting}
             >
               {resetting ? "Sending..." : "Forgot password?"}
             </button>
-            <span className="text-muted-foreground">
-              {isLogin ? "Need an account?" : "Have an account?"}
-            </span>
           </div>
 
-          <div className="mt-6 text-center">
+          <div className="mt-6 pt-6 border-t border-border text-center">
+            <p className="text-sm text-muted-foreground">
+              {isLogin ? "New to SkyPrice?" : "Already have an account?"}
+            </p>
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="mt-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors"
             >
-              {isLogin
-                ? "Don't have an account? Sign up"
-                : "Already have an account? Sign in"}
+              {isLogin ? "Create an account" : "Sign in instead"}
             </button>
           </div>
         </div>
